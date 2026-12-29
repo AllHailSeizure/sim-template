@@ -1,6 +1,6 @@
 # Sim Template
 
-Start a Python simulation with a place for the model, tests for the installed package, and a review process for scientific results. The starter has no runtime dependencies. Add a solver and its independent reference when you know what you want to measure.
+Start a new Python simulation with a place for the model, tests for the installed package, and a review process for scientific results. The starter has no runtime dependencies. Add a solver and its independent reference when you know what you want to measure.
 
 ## Start a Simulation
 
