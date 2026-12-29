@@ -1,9 +1,7 @@
 """Narrow, fail-closed exemption for small same-repository documentation edits."""
 from __future__ import annotations
 
-import json
 from pathlib import PurePosixPath
-import re
 import subprocess
 
 MAX_FILES = 10
@@ -13,7 +11,6 @@ PROTECTED_NAMES = {"agents", "contributing", "security", "license", "copying",
                    "benchmark", "benchmarks", "verification", "validation", "research",
                    "report", "reports", "test", "tests", "results", "milestone", "milestones"}
 BOT = "chatgpt-codex-connector[bot]"
-STATE = re.compile(r"<!-- codex-review-state:v1 (\{[^\n]*\}) -->")
 
 
 def document_path(path: str) -> bool:
@@ -38,17 +35,10 @@ def review_requested(pr, comments) -> bool:
         user = c.get("user", {})
         if (user.get("login") == BOT and user.get("type") == "Bot"
                 and "<!-- codex-pull-request-review-summary -->" in body):
-            match = STATE.search(body)
-            if not match:
-                return True
-            try:
-                state = json.loads(match.group(1))
-                review = state["code_review"]
-                security = state.get("security_review", {})
-                if review.get("has_unresolved_findings") is True or security.get("has_unresolved_findings") is True:
-                    return True
-            except (KeyError, TypeError, ValueError, AttributeError):
-                return True
+            # An authenticated summary means Codex review has actually
+            # started. Honor it even if the request label/comment was removed
+            # or the summary is pending/stale. Never convert it into a waiver.
+            return True
     return False
 
 

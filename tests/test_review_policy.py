@@ -43,6 +43,11 @@ def test_explicit_review_findings_are_not_waived():
     c={"user":{"login":policy.BOT,"type":"Bot"},
        "body":'<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {"code_review":{"has_unresolved_findings":true}} -->'}
     assert not policy.eligible_files(PR,[FILE],[c],REPO)
+    for status in ("running","completed"):
+        pending={"user":{"login":policy.BOT,"type":"Bot"},
+                 "body":'<!-- codex-pull-request-review-summary --> '+
+                        '{"code_review":{"status":"'+status+'","has_unresolved_findings":false}}'}
+        assert not policy.eligible_files(PR,[FILE],[pending],REPO)
 
 
 def test_exact_tree_modes_and_second_read():
