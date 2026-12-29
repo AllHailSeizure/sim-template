@@ -27,13 +27,28 @@ python scripts/repo_hygiene.py
 
 After the initial bootstrap, branch from current `master` and target `master` with a focused pull request. Keep top-level Markdown changes in a separate PR from code and configuration.
 
+**Review scope.** The full current-head Codex review loop applies to all
+substantive changes, including code, physics, numerical methods, data,
+tests, CI, dependencies, security, governance, and releases. A narrow
+documentation exception is available only for a complete same-repository
+textual diff modifying existing regular non-executable README.md or
+Markdown below docs/ (at most ten files and 200 changed lines, with no
+additions/deletions/renames of files or mode changes). Governance, security,
+license, release, benchmark, test, verification, research and report paths
+are excluded. Explicit review requests and unresolved findings still require
+review. If eligibility is unclear or the gate cannot verify the diff, use
+full review. Wait for the required Codex check's explicit documentation
+exemption, all required CI, and maintainer merge authorization before merging
+an exempt PR. This is not a review approval or a bypass.
+
+
 1. Run the relevant tests and repository checks. Link the issue with `Closes #<issue-number>` where appropriate. Report what ran, what passed, and what remains untested.
-2. As soon as the PR is ready, the contributing agent must comment exactly `@codex review`.
+2. For non-exempt PRs, as soon as the PR is ready, the contributing agent must comment exactly `@codex review`.
 3. Address each actionable finding and add regression tests where appropriate. Explain the fix in the review thread or give evidence if the finding does not apply. Test and push the changes.
 4. **Comment `@codex review` again after each push.** Repeat until Codex completes a review of the current head with no unresolved findings. Any new commit, including an update from the base branch, invalidates the previous review. If the response is missing or only acknowledges the request, leave the PR open.
-5. Merge only after required CI passes, Codex clears the current head, and the maintainer authorizes the merge. Apply `automerge` only after all three conditions hold. Never bypass branch protection.
+5. For a non-exempt PR, merge only after required CI passes, Codex clears the current head, and the maintainer authorizes the merge. Apply `automerge` only after all three conditions hold. Never bypass branch protection.
 
-The `Codex review gate` check reads the Codex app’s completed summary for the latest commit. If it stays pending, check that the app is enabled and the summary matches the commit. Run **Codex gate** with the PR number to reconcile an existing summary.
+For non-exempt PRs, the `Codex review gate` check reads the Codex app’s completed summary for the latest commit. If it stays pending, check that the app is enabled and the summary matches the commit. Run **Codex gate** with the PR number to reconcile an existing summary.
 
 ## Releases
 
