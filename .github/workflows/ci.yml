@@ -50,5 +50,19 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: python scripts/prepare_package.py
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest
+      - name: Build distributions for installed-package tests
+        run: |
+          python -m pip install build
+          python -m build --outdir "$RUNNER_TEMP/test-dist"
+      - name: Run full suite against each isolated installed distribution
+        run: |
+          # Check both artifacts separately; editable installs can conceal omissions.
+          for kind in whl tar.gz; do
+            artifact=("$RUNNER_TEMP/test-dist/"*."$kind")
+            test "${#artifact[@]}" = 1
+            test -f "${artifact[0]}"
+            python -m venv "$RUNNER_TEMP/installed-tests-$kind"
+            py="$RUNNER_TEMP/installed-tests-$kind/bin/python"
+            "$py" -m pip install "${artifact[0]}[dev]"
+            "$py" scripts/installed_tests.py
+          done
